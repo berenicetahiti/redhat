@@ -174,10 +174,10 @@ a.dict-jump:hover{opacity:1;color:var(--accent)}
       <ul>
         <li><button class="jump" type="button" data-cat="debuter">Prise en main :</button> architecture agentless d'Ansible, environnement de développement (VS Code, outils Ansible, Git), configuration (<code>ansible.cfg</code>).</li>
         <li><button class="jump" type="button" data-cat="playbooks">Playbooks :</button> inventaire, écriture et exécution de playbooks, syntaxe YAML, dépannage.</li>
-        <li><button class="jump" type="button" data-cat="variables">Variables :</button> ordre de précédence, dictionnaires/listes/register, facts, Ansible Vault.</li>
+        <li><button class="jump" type="button" data-cat="variables">Variables :</button> ordre de précédence, dictionnaires/listes/register, faits, Ansible Vault.</li>
         <li><button class="jump" type="button" data-cat="controle">Contrôle :</button> boucles et conditions, handlers, gestion des échecs (block/rescue/always).</li>
-        <li><button class="jump" type="button" data-cat="fichiers">Fichiers :</button> modules de gestion de fichiers, templates Jinja2.</li>
-        <li><button class="jump" type="button" data-cat="echelle">Mise à l'échelle :</button> import/include, host patterns.</li>
+        <li><button class="jump" type="button" data-cat="fichiers">Fichiers :</button> modules de gestion de fichiers, modèles (templates) Jinja2.</li>
+        <li><button class="jump" type="button" data-cat="echelle">Mise à l'échelle :</button> import/include, modèles d'hôte (host patterns).</li>
         <li><button class="jump" type="button" data-cat="roles">Rôles :</button> structure, création avec ansible-galaxy, sources externes, Content Collections.</li>
         <li><button class="jump" type="button" data-cat="systeme">Administration système :</button> RHEL System Roles, paquets, utilisateurs/SSH, tâches planifiées, stockage, réseau.</li>
       </ul>
@@ -1162,7 +1162,7 @@ bash-5.2# systemctl reboot`,
 const N3 = [
 {
  id:"ansible-intro", cat:"debuter", chap:"Chap. 1", titre:"Concepts et architecture Ansible",
- brief:"Ansible est une plateforme d'automatisation open source <strong>sans agent</strong> : le <strong>nœud de contrôle</strong> (où Ansible est installé) se connecte aux <strong>hôtes managés</strong> par SSH (ou WinRM pour Windows) et pousse de petits programmes appelés <strong>modules</strong>, qui s'exécutent puis disparaissent. Un <strong>playbook</strong> (fichier YAML) contient une ou plusieurs <strong>plays</strong>, chaque play exécute une liste de <strong>tasks</strong> dans l'ordre, et chaque tâche lance un module. L'<strong>inventaire</strong> définit la liste des hôtes managés. Les tâches sont <strong>idempotentes</strong> : les rejouer ne change rien si le système est déjà dans l'état voulu.",
+ brief:"Ansible est une plateforme d'automatisation open source <strong>sans agent</strong> : le <strong>nœud de contrôle</strong> (où Ansible est installé) se connecte aux <strong>hôtes gérés</strong> par SSH (ou WinRM pour Windows) et pousse de petits programmes appelés <strong>modules</strong>, qui s'exécutent puis disparaissent. Un <strong>playbook</strong> (fichier YAML) contient une ou plusieurs <strong>plays</strong>, chaque play exécute une liste de <strong>tasks</strong> dans l'ordre, et chaque tâche lance un module. L'<strong>inventaire</strong> définit la liste des hôtes gérés. Les tâches sont <strong>idempotentes</strong> : les rejouer ne change rien si le système est déjà dans l'état voulu.",
  exemple:`$ ansible --version
 ansible [core 2.16.x]
   config file = /home/student/project/ansible.cfg
@@ -1171,15 +1171,15 @@ ansible [core 2.16.x]
   ["Playbook","Fichier YAML qui décrit l'état désiré ; contient une ou plusieurs plays"],
   ["Play","Associe un groupe d'hôtes à une liste de tâches à exécuter"],
   ["Task","Une action unique dans une play ; exécute un module"],
-  ["Module","Petit programme poussé sur l'hôte managé pour réaliser une action précise"],
+  ["Module","Petit programme poussé sur l'hôte géré pour réaliser une action précise"],
   ["Inventaire","Liste des hôtes (et groupes d'hôtes) qu'Ansible peut cibler"],
   ["Nœud de contrôle","Machine où Ansible est installé et lancé"],
-  ["Hôte managé","Machine configurée par Ansible (aucun agent à y installer)"],
+  ["Hôte géré","Machine configurée par Ansible (aucun agent à y installer)"],
   ["Idempotence","Rejouer la même tâche ne produit un changement que si nécessaire"],
   ["ansible-core","Moteur Ansible minimal : langage, exécuteur, commandes et modules essentiels"],
   ["Ansible Automation Platform","Offre Red Hat payante : UI web, RBAC, automation controller, support"]
  ],
- pieges:["Ansible est sans agent : pas de démon à installer sur les hôtes managés, juste un accès SSH (ou WinRM) et Python.","Si une tâche échoue, Ansible arrête par défaut le reste du playbook pour l'hôte concerné (mais pas pour les autres hôtes).","Depuis la version 2.10, le moteur (<code>ansible-core</code>) et les modules/collections sont distribués séparément."]
+ pieges:["Ansible est sans agent : pas de démon à installer sur les hôtes gérés, juste un accès SSH (ou WinRM) et Python.","Si une tâche échoue, Ansible arrête par défaut le reste du playbook pour l'hôte concerné (mais pas pour les autres hôtes).","Depuis la version 2.10, le moteur (<code>ansible-core</code>) et les modules/collections sont distribués séparément."]
 },
 {
  id:"ansible-devenv", cat:"debuter", chap:"Chap. 1", titre:"Environnement de développement (VS Code, outils Ansible, Git)",
@@ -1212,12 +1212,12 @@ $ ssh-copy-id devops@host.example.com`,
   ["ansible-config init --disabled","Génère un ansible.cfg d'exemple, toutes les options commentées"],
   ["ansible-navigator config","Affiche la configuration effective, sa source et sa valeur par défaut"],
   ["inventory =","[defaults] : chemin vers le fichier ou dossier d'inventaire"],
-  ["remote_user =","[defaults] : utilisateur utilisé pour se connecter aux hôtes managés"],
-  ["become = true","[privilege_escalation] : active l'élévation de privilèges (ex. sudo)"],
-  ["become_method =","Méthode d'élévation (ansible.builtin.sudo par défaut, ou ansible.builtin.su)"],
+  ["remote_user =","[defaults] : utilisateur utilisé pour se connecter aux hôtes gérés"],
+  ["become = true","[privilege_escalation] : active l'augmentation des privilèges (ex. sudo)"],
+  ["become_method =","Méthode d'augmentation des privilèges (ansible.builtin.sudo par défaut, ou ansible.builtin.su)"],
   ["host_key_checking = False","[defaults] : désactive la vérification des clés d'hôte SSH (labos seulement)"],
   ["ssh-keygen","Génère une paire de clés SSH pour l'authentification par clé"],
-  ["ssh-copy-id user@hote","Copie la clé publique sur un hôte managé"]
+  ["ssh-copy-id user@hote","Copie la clé publique sur un hôte géré"]
  ],
  pieges:["Ordre de priorité des fichiers : variable $ANSIBLE_CONFIG > ./ansible.cfg (projet) > ~/.ansible.cfg (utilisateur) > /etc/ansible/ansible.cfg (système) — le premier trouvé gagne.","<code>ansible-config init</code> écrit directement dans un fichier avec la redirection <code>&gt;</code> ; <code>ansible-navigator config init</code> ne fait qu'afficher, il ne peut pas être redirigé de la même façon.","<code>host_key_checking = False</code> est pratique en labo mais déconseillé en production (risque de sécurité)."]
 },
@@ -1274,8 +1274,8 @@ $ ansible-navigator run webserver.yml`,
  pieges:["YAML n'accepte jamais la tabulation pour indenter : uniquement des espaces.","Le statut <code>changed</code> dans le récapitulatif signifie qu'Ansible a dû modifier quelque chose ; rejouer un playbook déjà appliqué doit afficher <code>ok</code> partout (idempotence).","Toujours utiliser le nom complet du module (FQCN, ex. <code>ansible.builtin.copy</code>) plutôt que le nom court (<code>copy</code>), pour éviter toute ambiguïté entre collections.","Sans <code>--pae false</code> ni mode <code>stdout</code>, <code>ansible-navigator run</code> peut rester bloqué s'il doit demander une information (ex. un mot de passe)."]
 },
 {
- id:"ansible-multiplays", cat:"playbooks", chap:"Chap. 2", titre:"Playbooks à plusieurs plays et élévation de privilèges",
- brief:"Un playbook peut contenir <strong>plusieurs plays</strong>, chacune ciblant un ensemble d'hôtes différent et s'exécutant l'une après l'autre (une play = un élément de la liste de haut niveau du fichier). Chaque play peut définir son propre <code>remote_user</code> (utilisateur de connexion) et sa propre élévation de privilèges (<code>become</code>, <code>become_method</code>, <code>become_user</code>), qui surchargent les valeurs par défaut d'<code>ansible.cfg</code> pour cette play uniquement.",
+ id:"ansible-multiplays", cat:"playbooks", chap:"Chap. 2", titre:"Playbooks à plusieurs plays et augmentation des privilèges",
+ brief:"Un playbook peut contenir <strong>plusieurs plays</strong>, chacune ciblant un ensemble d'hôtes différent et s'exécutant l'une après l'autre (une play = un élément de la liste de haut niveau du fichier). Chaque play peut définir son propre <code>remote_user</code> (utilisateur de connexion) et sa propre augmentation des privilèges (<code>become</code>, <code>become_method</code>, <code>become_user</code>), qui surchargent les valeurs par défaut d'<code>ansible.cfg</code> pour cette play uniquement.",
  exemple:`---
 - name: Première play
   hosts: web.example.com
@@ -1295,9 +1295,9 @@ $ ansible-navigator run webserver.yml`,
         enabled: true`,
  cmds:[
   ["remote_user: UTILISATEUR","Utilisateur de connexion SSH pour cette play (surcharge ansible.cfg)"],
-  ["become: true","Active l'élévation de privilèges pour cette play"],
-  ["become_method: sudo","Méthode d'élévation à utiliser pour cette play"],
-  ["become_user: UTILISATEUR","Utilisateur cible après élévation (root par défaut)"]
+  ["become: true","Active l'augmentation des privilèges pour cette play"],
+  ["become_method: sudo","Méthode d'augmentation des privilèges à utiliser pour cette play"],
+  ["become_user: UTILISATEUR","Utilisateur cible après augmentation des privilèges (root par défaut)"]
  ],
  pieges:["Ordre de priorité de l'utilisateur de connexion : variable <code>ansible_user</code> de l'hôte > <code>remote_user</code> de la play > <code>remote_user</code> d'ansible.cfg > root (si exécution via environnement d'exécution).","Sans utilisateur distant défini et sans environnement d'exécution, <code>ansible-navigator run</code> se connecte en root ; <code>ansible-playbook</code> (hors environnement d'exécution) utilise l'utilisateur courant.","Les plays s'exécutent dans l'ordre d'écriture du fichier : la deuxième play ne démarre qu'une fois la première terminée pour tous ses hôtes."]
 },
@@ -1321,7 +1321,7 @@ $ ansible-navigator -s doc ansible.builtin.user`,
  pieges:["<code>ansible.builtin.command</code>, <code>shell</code> et <code>raw</code> ne sont pas idempotents par défaut : ils affichent <code>changed</code> à chaque exécution, même sans rien modifier — préfère un module dédié (ex. <code>copy</code>) quand il existe.","<code>ansible.builtin.command</code> ne comprend ni redirections (<code>&gt;</code>) ni pipes (<code>|</code>) : il faut <code>ansible.builtin.shell</code> pour ça.","<code>ansible.builtin.raw</code> est la seule option sur une cible sans Python (ex. un routeur), mais ne doit servir qu'à ça.","Toujours écrire la forme développée (une clé par ligne) plutôt que la forme abrégée <code>module: cle=valeur</code>, dépréciée."]
 },
 {
- id:"ansible-depannage", cat:"playbooks", chap:"Chap. 2", titre:"Dépanner playbooks et hôtes managés",
+ id:"ansible-depannage", cat:"playbooks", chap:"Chap. 2", titre:"Dépanner playbooks et hôtes gérés",
  brief:"La sortie de <code>ansible-navigator run</code> (PLAY/TASK/PLAY RECAP) est le point de départ du dépannage. Le module <code>ansible.builtin.debug</code> affiche la valeur d'une variable en cours d'exécution. Avant de lancer un playbook, <code>--syntax-check</code> détecte les erreurs YAML, <code>--step</code> exécute tâche par tâche avec confirmation, et <code>--start-at-task</code> reprend à partir d'une tâche précise. Pour un test rapide sans écrire de playbook, une <strong>commande ad hoc</strong> (<code>ansible hôtes -m module</code>) exécute une seule tâche à la volée.",
  exemple:`$ ansible-navigator run playbook.yml --syntax-check
 $ ansible-navigator run playbook.yml --step --pae false
@@ -1337,7 +1337,7 @@ $ ansible demohost -m ansible.builtin.ping`,
   ["ansible-lint","Analyse un playbook et signale erreurs et mauvaises pratiques"],
   ["log_path =","[defaults] : chemin où consigner la sortie des exécutions de playbook"]
  ],
- pieges:["« UNREACHABLE » avec « Permission denied » = problème d'utilisateur/clé SSH ; « Missing sudo password » = problème d'élévation de privilèges (become) — ce sont deux causes différentes, à ne pas confondre.","<code>ansible-navigator</code> s'exécute en root à l'intérieur de son environnement d'exécution, mais utilise les clés SSH de l'utilisateur qui a lancé la commande sur le poste — source fréquente de confusion sur « qui » se connecte vraiment.","<code>--step</code> exige de désactiver les artefacts de playbook (<code>--pae false</code>) et le mode standard, sinon Ansible attend une confirmation qui ne peut jamais arriver.","Une commande ad hoc ne peut exécuter qu'un seul module à la fois : ce n'est pas un substitut à un playbook pour des tâches répétées.","Sans <code>-m</code>, <code>ansible</code> utilise par défaut le module <code>command</code> — toujours préciser <code>-m</code> explicitement."]
+ pieges:["« UNREACHABLE » avec « Permission denied » = problème d'utilisateur/clé SSH ; « Missing sudo password » = problème d'augmentation des privilèges (become) — ce sont deux causes différentes, à ne pas confondre.","<code>ansible-navigator</code> s'exécute en root à l'intérieur de son environnement d'exécution, mais utilise les clés SSH de l'utilisateur qui a lancé la commande sur le poste — source fréquente de confusion sur « qui » se connecte vraiment.","<code>--step</code> exige de désactiver les artefacts de playbook (<code>--pae false</code>) et le mode standard, sinon Ansible attend une confirmation qui ne peut jamais arriver.","Une commande ad hoc ne peut exécuter qu'un seul module à la fois : ce n'est pas un substitut à un playbook pour des tâches répétées.","Sans <code>-m</code>, <code>ansible</code> utilise par défaut le module <code>command</code> — toujours préciser <code>-m</code> explicitement."]
 },
 {
  id:"ansible-variables", cat:"variables", chap:"Chap. 3", titre:"Variables et ordre de précédence",
@@ -1358,11 +1358,11 @@ $ ansible-navigator run site.yml --extra-vars "pkg=httpd"`,
   ["vars_files:","Charge des variables depuis un ou plusieurs fichiers YAML externes"],
   ["group_vars/GROUPE.yml","Variables appliquées à tous les hôtes de ce groupe d'inventaire"],
   ["host_vars/HOTE.yml","Variables appliquées à un hôte précis de l'inventaire"],
-  ["{{ variable }}","Référence une variable (syntaxe Jinja2) dans un playbook ou un template"],
+  ["{{ variable }}","Référence une variable (syntaxe Jinja2) dans un playbook ou un modèle"],
   ["--extra-vars \"cle=valeur\" / -e","Variable passée en ligne de commande : priorité la plus haute, toujours"],
   ["\"{{ pkg }}\"","Toujours entre guillemets quand la variable commence la valeur"]
  ],
- pieges:["Ordre de précédence (du plus faible au plus fort) : variables de groupe (inventaire) → group_vars → variables d'hôte (inventaire) → host_vars → facts → vars/vars_files de la play → variables de tâche → --extra-vars (toujours gagnant).","Une variable qui commence une valeur sans guillemets (<code>name: {{ pkg }}</code>) fait planter le parsing YAML, qui l'interprète comme le début d'un dictionnaire — toujours écrire <code>name: \"{{ pkg }}\"</code>.","Un nom de variable ne peut contenir que lettres, chiffres et underscores, et ne peut pas commencer par un chiffre ni reprendre un mot-clé Python/playbook.","Définir des variables d'hôte/groupe directement dans le fichier d'inventaire est une pratique obsolète : préférer les dossiers group_vars/ et host_vars/."]
+ pieges:["Ordre de précédence (du plus faible au plus fort) : variables de groupe (inventaire) → group_vars → variables d'hôte (inventaire) → host_vars → faits → vars/vars_files de la play → variables de tâche → --extra-vars (toujours gagnant).","Une variable qui commence une valeur sans guillemets (<code>name: {{ pkg }}</code>) fait planter le parsing YAML, qui l'interprète comme le début d'un dictionnaire — toujours écrire <code>name: \"{{ pkg }}\"</code>.","Un nom de variable ne peut contenir que lettres, chiffres et underscores, et ne peut pas commencer par un chiffre ni reprendre un mot-clé Python/playbook.","Définir des variables d'hôte/groupe directement dans le fichier d'inventaire est une pratique obsolète : préférer les dossiers group_vars/ et host_vars/."]
 },
 {
  id:"ansible-vars-structures", cat:"variables", chap:"Chap. 3", titre:"Dictionnaires, listes et variables enregistrées (register)",
@@ -1392,8 +1392,8 @@ tasks:
  pieges:["La notation pointée (<code>dico.cle</code>) peut échouer si la clé porte le même nom qu'une méthode Python (<code>copy</code>, <code>add</code>...) — la notation par crochets est plus sûre.","<code>debug: msg:</code> attend une chaîne avec <code>{{ }}</code> ; <code>debug: var:</code> attend juste le nom de la variable, sans accolades — les deux options ne se mélangent pas.","Accéder aux éléments d'une liste par index fonctionne mais ne s'adapte pas bien si la liste grandit : une boucle (chapitre 4) est en général préférable."]
 },
 {
- id:"ansible-facts", cat:"variables", chap:"Chap. 3", titre:"Facts, facts personnalisés et variables magiques",
- brief:"Les <strong>facts</strong> sont des variables automatiquement collectées sur chaque hôte managé (OS, réseau, matériel...) par la tâche cachée <code>Gathering Facts</code> (module <code>ansible.builtin.setup</code>) en début de play. On y accède via <code>ansible_facts['cle']</code>. Tu peux désactiver cette collecte (<code>gather_facts: false</code>), n'en récupérer qu'un sous-ensemble, créer des <strong>facts personnalisés</strong> sur un hôte (fichiers <code>.fact</code> dans <code>/etc/ansible/facts.d/</code>), ou dériver une nouvelle variable avec <code>set_fact</code>. Des <strong>variables magiques</strong> (<code>hostvars</code>, <code>groups</code>, <code>group_names</code>, <code>inventory_hostname</code>) donnent accès aux infos d'autres hôtes de l'inventaire.",
+ id:"ansible-facts", cat:"variables", chap:"Chap. 3", titre:"Faits, faits personnalisés et variables magiques",
+ brief:"Les <strong>faits</strong> (facts) sont des variables automatiquement collectées sur chaque hôte géré (OS, réseau, matériel...) par la tâche cachée <code>Gathering Facts</code> (module <code>ansible.builtin.setup</code>) en début de play. On y accède via <code>ansible_facts['cle']</code>. Tu peux désactiver cette collecte (<code>gather_facts: false</code>), n'en récupérer qu'un sous-ensemble, créer des <strong>faits personnalisés</strong> sur un hôte (fichiers <code>.fact</code> dans <code>/etc/ansible/facts.d/</code>), ou dériver une nouvelle variable avec <code>set_fact</code>. Des <strong>variables magiques</strong> (<code>hostvars</code>, <code>groups</code>, <code>group_names</code>, <code>inventory_hostname</code>) donnent accès aux infos d'autres hôtes de l'inventaire.",
  exemple:`- name: Afficher une IP
   hosts: all
   tasks:
@@ -1405,17 +1405,17 @@ $ ansible-navigator run -m stdout facts.yml`,
   ["ansible_facts['hostname']","Nom court de l'hôte"],
   ["ansible_facts['default_ipv4']['address']","Adresse IPv4 principale de l'hôte"],
   ["ansible_facts['interfaces']","Liste des interfaces réseau de l'hôte"],
-  ["gather_facts: false","Désactive la collecte automatique de facts pour cette play"],
-  ["ansible.builtin.setup:","Relance la collecte de facts manuellement dans une tâche"],
+  ["gather_facts: false","Désactive la collecte automatique de faits pour cette play"],
+  ["ansible.builtin.setup:","Relance la collecte de faits manuellement dans une tâche"],
   ["gather_subset:","Limite la collecte à un sous-ensemble (ou l'exclut avec \"!sous-ensemble\")"],
   ["ansible.builtin.set_fact:","Crée une nouvelle variable à partir d'une expression (raccourci)"],
-  ["/etc/ansible/facts.d/*.fact","Fichiers INI/JSON de facts personnalisés sur l'hôte managé"],
-  ["ansible_facts['ansible_local']['FICHIER']","Accède à un fact personnalisé défini sur l'hôte"],
-  ["hostvars['hote']['ansible_facts'][...]","Variable magique : lit les facts d'un AUTRE hôte de l'inventaire"],
+  ["/etc/ansible/facts.d/*.fact","Fichiers INI/JSON de faits personnalisés sur l'hôte géré"],
+  ["ansible_facts['ansible_local']['FICHIER']","Accède à un fait personnalisé défini sur l'hôte"],
+  ["hostvars['hote']['ansible_facts'][...]","Variable magique : lit les faits d'un AUTRE hôte de l'inventaire"],
   ["groups / group_names","Variables magiques : tous les groupes de l'inventaire / groupes de l'hôte courant"],
   ["inventory_hostname","Variable magique : nom de l'hôte courant tel que défini dans l'inventaire"]
  ],
- pieges:["Depuis Ansible 2.5, utiliser <code>ansible_facts['x']</code> plutôt que l'ancien <code>ansible_x</code> : l'ancienne forme a une précédence très haute et peut entrer en collision avec tes propres variables.","Les fichiers de facts personnalisés doivent être en INI ou JSON, jamais en YAML, et le script dynamique doit être exécutable et renvoyer du JSON.","<code>hostvars['autre_hote']</code> n'est utilisable que si les facts de cet autre hôte ont déjà été collectés (dans cette play ou une play précédente).","Désactiver la collecte de facts (<code>gather_facts: false</code>) accélère le playbook mais rend les facts indisponibles pour cette play, sauf appel manuel à <code>ansible.builtin.setup</code>."]
+ pieges:["Depuis Ansible 2.5, utiliser <code>ansible_facts['x']</code> plutôt que l'ancien <code>ansible_x</code> : l'ancienne forme a une précédence très haute et peut entrer en collision avec tes propres variables.","Les fichiers de faits personnalisés doivent être en INI ou JSON, jamais en YAML, et le script dynamique doit être exécutable et renvoyer du JSON.","<code>hostvars['autre_hote']</code> n'est utilisable que si les faits de cet autre hôte ont déjà été collectés (dans cette play ou une play précédente).","Désactiver la collecte de faits (<code>gather_facts: false</code>) accélère le playbook mais rend les faits indisponibles pour cette play, sauf appel manuel à <code>ansible.builtin.setup</code>."]
 },
 {
  id:"ansible-vault", cat:"variables", chap:"Chap. 3", titre:"Protéger les données sensibles avec Ansible Vault",
@@ -1445,7 +1445,7 @@ $ ansible-navigator run playbook.yml -m stdout --pae false --ask-vault-pass`,
 },
 {
  id:"ansible-loops-when", cat:"controle", chap:"Chap. 4", titre:"Boucles et tâches conditionnelles",
- brief:"Le mot-clé <code>loop</code> répète une tâche sur une liste (de chaînes, de dictionnaires, ou le contenu d'une variable), évitant de dupliquer la même tâche plusieurs fois ; la valeur courante est accessible via <code>item</code>. L'ancienne syntaxe <code>with_items</code> (avant 2.5) fait le même travail mais est dépréciée. Le mot-clé <code>when</code> exécute une tâche seulement si une condition est vraie (facts, variables, résultat <code>register</code>) ; plusieurs conditions se combinent avec <code>and</code>/<code>or</code>, ou une simple liste YAML (équivalent à un <code>and</code>).",
+ brief:"Le mot-clé <code>loop</code> répète une tâche sur une liste (de chaînes, de dictionnaires, ou le contenu d'une variable), évitant de dupliquer la même tâche plusieurs fois ; la valeur courante est accessible via <code>item</code>. L'ancienne syntaxe <code>with_items</code> (avant 2.5) fait le même travail mais est dépréciée. Le mot-clé <code>when</code> exécute une tâche seulement si une condition est vraie (faits, variables, résultat <code>register</code>) ; plusieurs conditions se combinent avec <code>and</code>/<code>or</code>, ou une simple liste YAML (équivalent à un <code>and</code>).",
  exemple:`- name: Services postfix et dovecot démarrés
   ansible.builtin.systemd_service:
     name: "{{ item }}"
@@ -1473,8 +1473,8 @@ $ ansible-navigator run playbook.yml -m stdout --pae false --ask-vault-pass`,
  pieges:["Le <code>when:</code> se place au même niveau d'indentation que le nom du module, pas à l'intérieur de ses paramètres — c'est une clé de la tâche, pas un argument du module.","Avec une boucle, <code>when:</code> est évalué séparément pour CHAQUE élément, pas une seule fois pour toute la tâche.","Préfère toujours <code>true</code>/<code>false</code> aux équivalents (<code>yes</code>/<code>no</code>, <code>1</code>/<code>0</code>) pour les booléens, pour une meilleure compatibilité avec les outils comme ansible-lint.","Avec <code>register</code> dans une boucle, le résultat capturé contient une clé <code>results</code> qui est elle-même une liste, un niveau d'imbrication à ne pas oublier lors de la relecture."]
 },
 {
- id:"ansible-handlers", cat:"controle", chap:"Chap. 4", titre:"Handlers : agir uniquement en cas de changement",
- brief:"Un <strong>handler</strong> est une tâche spéciale, définie dans la section <code>handlers:</code> d'une play, qui ne s'exécute que si une tâche la <strong>notifie</strong> (<code>notify: Nom du handler</code>) — et seulement si cette tâche rapporte réellement <code>changed</code> (pas si elle est déjà <code>ok</code>). Typiquement utilisé pour redémarrer un service après modification de sa configuration. Par défaut, tous les handlers notifiés s'exécutent une seule fois, groupés à la toute fin de la play (pas dans l'ordre des <code>notify</code>, mais dans l'ordre où ils sont déclarés dans <code>handlers:</code>).",
+ id:"ansible-handlers", cat:"controle", chap:"Chap. 4", titre:"Gestionnaires (handlers) : agir uniquement en cas de changement",
+ brief:"Un <strong>gestionnaire</strong> (handler) est une tâche spéciale, définie dans la section <code>handlers:</code> d'une play, qui ne s'exécute que si une tâche la <strong>notifie</strong> (<code>notify: Nom du gestionnaire</code>) — et seulement si cette tâche rapporte réellement <code>changed</code> (pas si elle est déjà <code>ok</code>). Typiquement utilisé pour redémarrer un service après modification de sa configuration. Par défaut, tous les gestionnaires notifiés s'exécutent une seule fois, groupés à la toute fin de la play (pas dans l'ordre des <code>notify</code>, mais dans l'ordre où ils sont déclarés dans <code>handlers:</code>).",
  exemple:`tasks:
   - name: Déployer la configuration
     ansible.builtin.template:
@@ -1489,11 +1489,11 @@ handlers:
       state: restarted`,
  cmds:[
   ["handlers:","Section de la play listant les tâches déclenchées sur notification"],
-  ["notify: Nom du handler","Dans une tâche : déclenche ce handler si la tâche rapporte changed"],
-  ["notify: [H1, H2]","Une tâche peut notifier plusieurs handlers d'un coup"],
-  ["ansible.builtin.meta: flush_handlers","Force l'exécution immédiate des handlers déjà notifiés, sans attendre la fin de la play"]
+  ["notify: Nom du gestionnaire","Dans une tâche : déclenche ce gestionnaire si la tâche rapporte changed"],
+  ["notify: [G1, G2]","Une tâche peut notifier plusieurs gestionnaires d'un coup"],
+  ["ansible.builtin.meta: flush_handlers","Force l'exécution immédiate des gestionnaires déjà notifiés, sans attendre la fin de la play"]
  ],
- pieges:["Un handler ne se déclenche QUE si la tâche qui le notifie rapporte <code>changed</code> ; un statut <code>ok</code> ne notifie jamais de handler.","Les handlers s'exécutent dans l'ordre de la section <code>handlers:</code>, pas dans l'ordre des <code>notify</code> ni des tâches qui les ont appelés.","Deux handlers portant le même nom dans la même play : seul le premier de la liste s'exécute, le second est ignoré silencieusement — garder des noms de handlers uniques par play.","Par défaut, un handler attend la fin de TOUTES les tâches de la play ; utiliser <code>ansible.builtin.meta: flush_handlers</code> si une tâche suivante a besoin que le handler ait déjà tourné (ex. vérifier qu'un service redémarré répond)."]
+ pieges:["Un gestionnaire ne se déclenche QUE si la tâche qui le notifie rapporte <code>changed</code> ; un statut <code>ok</code> ne notifie jamais de gestionnaire.","Les gestionnaires s'exécutent dans l'ordre de la section <code>handlers:</code>, pas dans l'ordre des <code>notify</code> ni des tâches qui les ont appelés.","Deux gestionnaires portant le même nom dans la même play : seul le premier de la liste s'exécute, le second est ignoré silencieusement — garder des noms de gestionnaires uniques par play.","Par défaut, un gestionnaire attend la fin de TOUTES les tâches de la play ; utiliser <code>ansible.builtin.meta: flush_handlers</code> si une tâche suivante a besoin que le gestionnaire ait déjà tourné (ex. vérifier qu'un service redémarré répond)."]
 },
 {
  id:"ansible-errors", cat:"controle", chap:"Chap. 4", titre:"Gérer les échecs de tâches (ignore_errors, failed_when, block/rescue/always)",
@@ -1515,20 +1515,20 @@ handlers:
           state: restarted`,
  cmds:[
   ["ignore_errors: true","Poursuit la play même si la tâche échoue (à utiliser avec prudence)"],
-  ["force_handlers: true","Sur la play : exécute les handlers déjà notifiés même si une tâche échoue ensuite"],
+  ["force_handlers: true","Sur la play : exécute les gestionnaires déjà notifiés même si une tâche échoue ensuite"],
   ["failed_when: condition","Redéfinit la condition d'échec d'une tâche à partir de sa sortie"],
-  ["changed_when: condition","Redéfinit quand une tâche doit être considérée comme changed (et notifier ses handlers)"],
+  ["changed_when: condition","Redéfinit quand une tâche doit être considérée comme changed (et notifier ses gestionnaires)"],
   ["changed_when: false","Marque une tâche comme jamais changed (ex. une simple vérification)"],
   ["ansible.builtin.fail: msg: \"...\"","Force explicitement l'échec d'une tâche avec un message clair"],
   ["block:","Regroupe plusieurs tâches (peut porter un when commun)"],
   ["rescue:","Tâches exécutées seulement si une tâche du bloc a échoué"],
   ["always:","Tâches exécutées systématiquement, succès ou échec du bloc"]
  ],
- pieges:["<code>ignore_errors: true</code> masque un vrai problème (ex. paquet non installé) tout en rapportant un succès global — préférer <code>failed_when</code>/<code>rescue</code> dès que l'échec a une vraie conséquence.","Un handler ne se déclenche que sur un statut <code>changed</code> ; il ne s'exécute jamais pour <code>ok</code>, <code>skipped</code> ou <code>failed</code> — <code>force_handlers</code> ne fait que garantir l'exécution d'un handler déjà notifié, il n'en déclenche pas de nouveau.","Un <code>when:</code> posé sur un <code>block</code> s'applique aussi à son <code>rescue</code> et à son <code>always</code>.","<code>failed_when</code>/<code>changed_when</code> sont utiles quand le code de retour du module ne reflète pas fidèlement la réussite réelle (ex. une API cloud asynchrone qui répond « OK » avant que la ressource échoue vraiment)."]
+ pieges:["<code>ignore_errors: true</code> masque un vrai problème (ex. paquet non installé) tout en rapportant un succès global — préférer <code>failed_when</code>/<code>rescue</code> dès que l'échec a une vraie conséquence.","Un gestionnaire ne se déclenche que sur un statut <code>changed</code> ; il ne s'exécute jamais pour <code>ok</code>, <code>skipped</code> ou <code>failed</code> — <code>force_handlers</code> ne fait que garantir l'exécution d'un gestionnaire déjà notifié, il n'en déclenche pas de nouveau.","Un <code>when:</code> posé sur un <code>block</code> s'applique aussi à son <code>rescue</code> et à son <code>always</code>.","<code>failed_when</code>/<code>changed_when</code> sont utiles quand le code de retour du module ne reflète pas fidèlement la réussite réelle (ex. une API cloud asynchrone qui répond « OK » avant que la ressource échoue vraiment)."]
 },
 {
  id:"ansible-fichiers", cat:"fichiers", chap:"Chap. 5", titre:"Automatiser la gestion de fichiers",
- brief:"Ansible fournit des modules dédiés à chaque besoin de gestion de fichiers : <code>copy</code> (copie avec vérification par somme SHA1, idempotent), <code>fetch</code> (rapatrie un fichier d'un hôte managé vers le nœud de contrôle), <code>synchronize</code> (rsync bidirectionnel), <code>lineinfile</code> (une ligne précise dans un fichier), <code>blockinfile</code> (un bloc multi-lignes, délimité par des marqueurs pour rester idempotent), <code>file</code> (créer/supprimer fichiers, dossiers, liens, permissions, contexte SELinux), <code>stat</code> (inspecter un fichier) et <code>find</code> (rechercher des fichiers selon des critères).",
+ brief:"Ansible fournit des modules dédiés à chaque besoin de gestion de fichiers : <code>copy</code> (copie avec vérification par somme SHA1, idempotent), <code>fetch</code> (rapatrie un fichier d'un hôte géré vers le nœud de contrôle), <code>synchronize</code> (rsync bidirectionnel), <code>lineinfile</code> (une ligne précise dans un fichier), <code>blockinfile</code> (un bloc multi-lignes, délimité par des marqueurs pour rester idempotent), <code>file</code> (créer/supprimer fichiers, dossiers, liens, permissions, contexte SELinux), <code>stat</code> (inspecter un fichier) et <code>find</code> (rechercher des fichiers selon des critères).",
  exemple:`- name: Déployer /etc/motd
   ansible.builtin.copy:
     src: files/motd
@@ -1544,8 +1544,8 @@ handlers:
     backup: true
   notify: Restart sshd`,
  cmds:[
-  ["ansible.builtin.copy","Copie un fichier/dossier vers l'hôte managé (idempotent via somme SHA1)"],
-  ["ansible.builtin.fetch","Récupère un fichier d'un hôte managé vers le nœud de contrôle"],
+  ["ansible.builtin.copy","Copie un fichier/dossier vers l'hôte géré (idempotent via somme SHA1)"],
+  ["ansible.builtin.fetch","Récupère un fichier d'un hôte géré vers le nœud de contrôle"],
   ["ansible.posix.synchronize","Synchronise des fichiers via rsync (option mode: pull pour inverser le sens)"],
   ["ansible.builtin.lineinfile","Garantit la présence/absence d'une ligne précise dans un fichier"],
   ["ansible.builtin.blockinfile","Gère un bloc multi-lignes, entouré de marqueurs BEGIN/END"],
@@ -1553,14 +1553,14 @@ handlers:
   ["ansible.builtin.file: state: touch","Crée un fichier vide ou met à jour sa date de modification"],
   ["ansible.builtin.stat","Renvoie les attributs d'un fichier (propriétaire, permissions, somme de contrôle)"],
   ["ansible.builtin.find","Recherche des fichiers selon nom, taille, âge, type (comme la commande find)"],
-  ["remote_src: true","Avec copy : la source est déjà sur l'hôte managé, pas sur le nœud de contrôle"],
+  ["remote_src: true","Avec copy : la source est déjà sur l'hôte géré, pas sur le nœud de contrôle"],
   ["setype:","Avec file/copy : définit le contexte SELinux du fichier"]
  ],
  pieges:["<code>ansible.builtin.copy</code> compare des sommes SHA1 (pas les dates) pour décider s'il doit réécrire le fichier : un fichier dont le contenu est identique reste <code>ok</code>, même si sa date change.","Avec <code>copy</code>, un <code>src</code> de dossier qui se termine par <code>/</code> ne copie que le CONTENU du dossier ; sans le <code>/</code> final, le dossier lui-même est copié aussi (comportement identique à rsync).","<code>ansible.builtin.fetch</code> range par défaut chaque fichier dans un sous-dossier nommé d'après l'hôte — utiliser <code>flat: true</code> pour un fichier unique sans cette arborescence, et toujours terminer <code>dest</code> par <code>/</code>.","<code>blockinfile</code> ajoute des marqueurs de commentaire (BEGIN/END ANSIBLE MANAGED BLOCK) pour rester idempotent ; sans marqueurs personnalisés (<code>marker_begin</code>/<code>marker_end</code>), un seul bloc par fichier est géré, un second appel écraserait/modifierait le même bloc."]
 },
 {
- id:"ansible-jinja2", cat:"fichiers", chap:"Chap. 5", titre:"Templates Jinja2 et filtres",
- brief:"Un <strong>template Jinja2</strong> (extension conventionnelle <code>.j2</code>) sépare le contenu d'un fichier de son déploiement : variables (<code>{{ }}</code>), commentaires (<code>{# #}</code>) et structures de contrôle — boucles et conditions — (<code>{% %}</code>) y sont autorisées, contrairement aux playbooks. Le module <code>ansible.builtin.template</code> rend le fichier pour chaque hôte (idempotent, ne réécrit que si le résultat change) et le dépose à destination. Les <strong>filtres</strong> (<code>| filtre</code>) transforment une valeur à la volée (format, valeur par défaut, casse...).",
+ id:"ansible-jinja2", cat:"fichiers", chap:"Chap. 5", titre:"Modèles (templates) Jinja2 et filtres",
+ brief:"Un <strong>modèle Jinja2</strong> (template, extension conventionnelle <code>.j2</code>) sépare le contenu d'un fichier de son déploiement : variables (<code>{{ }}</code>), commentaires (<code>{# #}</code>) et structures de contrôle — boucles et conditions — (<code>{% %}</code>) y sont autorisées, contrairement aux playbooks. Le module <code>ansible.builtin.template</code> rend le fichier pour chaque hôte (idempotent, ne réécrit que si le résultat change) et le dépose à destination. Les <strong>filtres</strong> (<code>| filtre</code>) transforment une valeur à la volée (format, valeur par défaut, casse...).",
  exemple:`Port {{ ssh_port }}
 PermitRootLogin {{ root_allowed }}
 {% for host in groups['all'] %}
@@ -1570,10 +1570,10 @@ port = {{ app_port | default('8080') }}`,
  cmds:[
   ["{{ variable }}","Insère la valeur d'une variable ou d'une expression"],
   ["{# commentaire #}","Commentaire Jinja2, absent du fichier généré"],
-  ["{% for x in liste %} ... {% endfor %}","Boucle dans un template (interdit dans un playbook)"],
-  ["{% if condition %} ... {% endif %}","Condition dans un template"],
+  ["{% for x in liste %} ... {% endfor %}","Boucle dans un modèle (interdit dans un playbook)"],
+  ["{% if condition %} ... {% endif %}","Condition dans un modèle"],
   ["loop.index","Dans une boucle Jinja2 : numéro de l'itération en cours (commence à 1)"],
-  ["ansible.builtin.template:","Module qui rend un .j2 et le dépose sur l'hôte managé"],
+  ["ansible.builtin.template:","Module qui rend un .j2 et le dépose sur l'hôte géré"],
   ["{{ ansible_managed }}","Variable spéciale : insère un avertissement « généré par Ansible »"],
   ["| default('valeur')","Filtre : valeur de secours si la variable est vide/non définie"],
   ["| to_json / | to_yaml","Filtres : convertissent une variable en chaîne JSON/YAML"],
@@ -1581,11 +1581,11 @@ port = {{ app_port | default('8080') }}`,
   ["| from_json / | from_yaml","Filtres : transforment une chaîne JSON/YAML en variable utilisable"],
   ["| lower","Filtre : passe une chaîne en minuscules"]
  ],
- pieges:["Les boucles et conditions Jinja2 (<code>{% %}</code>) ne sont valables que dans un fichier TEMPLATE, jamais directement dans un playbook YAML — dans un playbook, on utilise <code>loop</code> et <code>when</code>.","<code>ansible.builtin.template</code> cherche ses fichiers sources dans le dossier <code>templates/</code> du projet par défaut.","Le module <code>validate</code> (ex. <code>visudo -c</code>) permet de vérifier la syntaxe du fichier rendu avant de l'installer réellement — utile pour éviter de déployer une config invalide.","<code>| default('x')</code> évite qu'un playbook échoue à cause d'une variable manquante, mais masque aussi l'absence de cette variable : à réserver aux cas où une valeur par défaut a vraiment du sens."]
+ pieges:["Les boucles et conditions Jinja2 (<code>{% %}</code>) ne sont valables que dans un fichier MODÈLE, jamais directement dans un playbook YAML — dans un playbook, on utilise <code>loop</code> et <code>when</code>.","<code>ansible.builtin.template</code> cherche ses fichiers sources dans le dossier <code>templates/</code> du projet par défaut.","Le paramètre <code>validate</code> (ex. <code>visudo -c</code>) permet de vérifier la syntaxe du fichier rendu avant de l'installer réellement — utile pour éviter de déployer une config invalide.","<code>| default('x')</code> évite qu'un playbook échoue à cause d'une variable manquante, mais masque aussi l'absence de cette variable : à réserver aux cas où une valeur par défaut a vraiment du sens."]
 },
 {
  id:"ansible-import-include", cat:"echelle", chap:"Chap. 6", titre:"Découper un projet : import vs include",
- brief:"Pour garder des playbooks volumineux maintenables, Ansible permet de répartir le contenu dans des fichiers séparés, de deux façons différentes. <strong>import</strong> (<code>import_playbook</code>, <code>import_tasks</code>) est <strong>statique</strong> : le contenu est inséré au moment où Ansible analyse le playbook, avant même le début de l'exécution — comme un copier-coller. <strong>include</strong> (<code>include_tasks</code>) est <strong>dynamique</strong> : le fichier n'est traité qu'au moment où la tâche est réellement atteinte pendant l'exécution, ce qui permet d'utiliser des boucles ou conditions basées sur des données connues seulement à l'exécution (facts, variables enregistrées).",
+ brief:"Pour garder des playbooks volumineux maintenables, Ansible permet de répartir le contenu dans des fichiers séparés, de deux façons différentes. <strong>import</strong> (<code>import_playbook</code>, <code>import_tasks</code>) est <strong>statique</strong> : le contenu est inséré au moment où Ansible analyse le playbook, avant même le début de l'exécution — comme un copier-coller. <strong>include</strong> (<code>include_tasks</code>) est <strong>dynamique</strong> : le fichier n'est traité qu'au moment où la tâche est réellement atteinte pendant l'exécution, ce qui permet d'utiliser des boucles ou conditions basées sur des données connues seulement à l'exécution (faits, variables enregistrées).",
  exemple:`---
 - name: Préparer le serveur web
   ansible.builtin.import_playbook: web.yml
@@ -1603,11 +1603,11 @@ tasks:
   ["vars: cle: valeur","Sous import/include : passe des variables au fichier importé/inclus"],
   ["ansible.builtin.include","Ancien mot-clé, déprécié depuis 2.4 — ne pas utiliser dans du code neuf"]
  ],
- pieges:["Avec <code>import_tasks</code>/<code>import_playbook</code> (statique), un <code>when:</code> posé sur l'import s'applique à CHAQUE tâche importée individuellement ; avec <code>include_tasks</code> (dynamique), le <code>when:</code> ne s'applique qu'à la tâche d'inclusion elle-même — si elle passe, tout le fichier inclus s'exécute normalement.","Les boucles sur un import statique exigent une liste connue à l'avance (variable statique, --extra-vars) ; sur un include dynamique, la liste peut provenir de facts ou de variables register.","<code>--start-at-task</code> et <code>--list-tasks</code> voient le détail des tâches importées, mais pas celles d'un fichier simplement inclus (seule la tâche d'inclusion apparaît).","Un <code>notify</code> ne peut pas déclencher un handler situé À L'INTÉRIEUR d'un fichier inclus — seul le fichier appelant peut notifier un handler défini dans le playbook principal.","<code>import_playbook</code> s'utilise au niveau racine du fichier (liste de plays), jamais à l'intérieur d'une play — contrairement à <code>import_tasks</code>/<code>include_tasks</code> qui s'utilisent dans une liste <code>tasks:</code>."]
+ pieges:["Avec <code>import_tasks</code>/<code>import_playbook</code> (statique), un <code>when:</code> posé sur l'import s'applique à CHAQUE tâche importée individuellement ; avec <code>include_tasks</code> (dynamique), le <code>when:</code> ne s'applique qu'à la tâche d'inclusion elle-même — si elle passe, tout le fichier inclus s'exécute normalement.","Les boucles sur un import statique exigent une liste connue à l'avance (variable statique, --extra-vars) ; sur un include dynamique, la liste peut provenir de faits ou de variables register.","<code>--start-at-task</code> et <code>--list-tasks</code> voient le détail des tâches importées, mais pas celles d'un fichier simplement inclus (seule la tâche d'inclusion apparaît).","Un <code>notify</code> ne peut pas déclencher un gestionnaire situé À L'INTÉRIEUR d'un fichier inclus — seul le fichier appelant peut notifier un gestionnaire défini dans le playbook principal.","<code>import_playbook</code> s'utilise au niveau racine du fichier (liste de plays), jamais à l'intérieur d'une play — contrairement à <code>import_tasks</code>/<code>include_tasks</code> qui s'utilisent dans une liste <code>tasks:</code>."]
 },
 {
- id:"ansible-host-patterns", cat:"echelle", chap:"Chap. 6", titre:"Cibler précisément des hôtes (host patterns)",
- brief:"La clé <code>hosts:</code> d'une play accepte un <strong>motif d'hôtes</strong> bien plus riche qu'un simple nom : groupes, jokers (<code>*</code>), listes séparées par des virgules, et opérateurs logiques <code>&amp;</code> (ET) et <code>!</code> (NON, exclusion). Cibler précisément via <code>hosts:</code> est plus sûr et plus lisible que de reproduire cette logique avec des conditions <code>when:</code> dans chaque tâche. L'option <code>--list-hosts</code> prévisualise les hôtes réellement ciblés par un motif, sans rien exécuter — un filet de sécurité à utiliser avant de lancer un playbook sur un motif complexe.",
+ id:"ansible-host-patterns", cat:"echelle", chap:"Chap. 6", titre:"Cibler précisément des hôtes (modèles d'hôte)",
+ brief:"La clé <code>hosts:</code> d'une play accepte un <strong>modèle d'hôte</strong> (host pattern) bien plus riche qu'un simple nom : groupes, jokers (<code>*</code>), listes séparées par des virgules, et opérateurs logiques <code>&amp;</code> (ET) et <code>!</code> (NON, exclusion). Cibler précisément via <code>hosts:</code> est plus sûr et plus lisible que de reproduire cette logique avec des conditions <code>when:</code> dans chaque tâche. L'option <code>--list-hosts</code> prévisualise les hôtes réellement ciblés par un modèle, sans rien exécuter — un filet de sécurité à utiliser avant de lancer un playbook sur un modèle complexe.",
  exemple:`- name: Cibler plusieurs groupes
   hosts: web_servers,db_servers
 - name: Services du Texas uniquement
@@ -1626,11 +1626,11 @@ $ ansible-navigator run patterns.yml --list-hosts`,
   ["ansible_port=PORT","Variable d'hôte : port SSH non standard pour cet hôte"],
   ["ansible-navigator run PB --list-hosts","Prévisualise les hôtes ciblés, sans exécuter le playbook"]
  ],
- pieges:["Toujours mettre un motif commençant par un caractère spécial YAML (<code>*</code>, <code>!</code>, <code>&amp;</code>) entre guillemets simples, sinon le parsing YAML échoue (<code>hosts: '!mq*.example.com'</code>, pas <code>hosts: !mq*.example.com</code>).","Un joker comme <code>serv*</code> matche indifféremment des noms d'hôtes, des IP et des noms de groupes — il ne fait pas la distinction, ce qui peut capturer plus que prévu.","On préfère la virgule aux deux-points comme séparateur de liste, en particulier avec des adresses IPv6 (qui contiennent déjà des deux-points).","Vérifier un motif complexe avec <code>--list-hosts</code> avant de lancer le vrai playbook est le seul moyen fiable d'éviter de cibler accidentellement la mauvaise machine."]
+ pieges:["Toujours mettre un modèle d'hôte commençant par un caractère spécial YAML (<code>*</code>, <code>!</code>, <code>&amp;</code>) entre guillemets simples, sinon le parsing YAML échoue (<code>hosts: '!mq*.example.com'</code>, pas <code>hosts: !mq*.example.com</code>).","Un joker comme <code>serv*</code> matche indifféremment des noms d'hôtes, des IP et des noms de groupes — il ne fait pas la distinction, ce qui peut capturer plus que prévu.","On préfère la virgule aux deux-points comme séparateur de liste, en particulier avec des adresses IPv6 (qui contiennent déjà des deux-points).","Vérifier un modèle d'hôte complexe avec <code>--list-hosts</code> avant de lancer le vrai playbook est le seul moyen fiable d'éviter de cibler accidentellement la mauvaise machine."]
 },
 {
  id:"ansible-roles-structure", cat:"roles", chap:"Chap. 7", titre:"Structure et utilisation d'un rôle Ansible",
- brief:"Un <strong>rôle</strong> regroupe tout ce dont une automatisation a besoin (tâches, handlers, variables, fichiers, templates) dans une arborescence standard de sous-dossiers, pour la réutiliser entre projets. On l'appelle dans une play soit via une <strong>section <code>roles:</code></strong> (s'exécute toujours <em>avant</em> les <code>tasks:</code> de la play, quel que soit l'ordre d'écriture), soit comme une tâche avec <code>import_role</code> (statique) ou <code>include_role</code> (dynamique) — ce qui permet de choisir précisément quand le rôle s'exécute par rapport aux autres tâches.",
+ brief:"Un <strong>rôle</strong> regroupe tout ce dont une automatisation a besoin (tâches, gestionnaires, variables, fichiers, modèles) dans une arborescence standard de sous-dossiers, pour la réutiliser entre projets. On l'appelle dans une play soit via une <strong>section <code>roles:</code></strong> (s'exécute toujours <em>avant</em> les <code>tasks:</code> de la play, quel que soit l'ordre d'écriture), soit comme une tâche avec <code>import_role</code> (statique) ou <code>include_role</code> (dynamique) — ce qui permet de choisir précisément quand le rôle s'exécute par rapport aux autres tâches.",
  exemple:`roles/web/
 ├── defaults/main.yml   (variables, priorité la plus basse)
 ├── vars/main.yml       (variables internes, priorité plus haute)
@@ -1649,7 +1649,7 @@ $ ansible-navigator run patterns.yml --list-hosts`,
   ["defaults/main.yml","Variables du rôle, priorité la plus basse (faites pour être surchargées)"],
   ["vars/main.yml","Variables internes du rôle, priorité plus haute (pas prévues pour être changées)"],
   ["tasks/main.yml","Liste principale des tâches exécutées par le rôle"],
-  ["handlers/main.yml","Handlers propres au rôle"],
+  ["handlers/main.yml","Gestionnaires propres au rôle"],
   ["meta/main.yml","Métadonnées du rôle : auteur, plateformes supportées, dépendances"],
   ["roles:","Section de la play : liste de rôles, exécutés avant tasks:, dans l'ordre"],
   ["ansible.builtin.import_role:","Importe un rôle de façon statique, comme une tâche"],
@@ -1707,8 +1707,8 @@ $ ansible-galaxy role install -r roles/requirements.yml -p roles`,
  pieges:["Sans version précisée dans <code>requirements.yml</code>, Ansible installe la toute dernière version disponible — un risque réel en production si l'auteur publie une version incompatible ; toujours figer une version.","Sans l'option <code>-p roles</code>, <code>ansible-galaxy role install</code> installe par défaut dans <code>~/.ansible/roles</code>, hors du projet et invisible pour l'environnement d'exécution utilisé par <code>ansible-navigator</code> — définir <code>roles_path = roles</code> dans ansible.cfg évite d'oublier l'option.","Le contenu d'Ansible Galaxy n'est ni audité ni supporté par Red Hat : à examiner attentivement (qualité, sécurité, compatibilité) avant tout usage en production — préférer un hub privé ou l'automation hub officiel.","Si le playbook tourne via <code>automation controller</code>, celui-ci télécharge automatiquement les rôles de <code>requirements.yml</code> ; avec <code>ansible-navigator</code> en ligne de commande, il faut les installer soi-même au préalable."]
 },
 {
- id:"ansible-collections", cat:"roles", chap:"Chap. 7", titre:"Ansible Content Collections",
- brief:"Une <strong>Content Collection</strong> regroupe modules, rôles et plugins dans une arborescence standard, identifiée par un <strong>nom complet</strong> (FQCN) de la forme <code>namespace.collection</code> (ex. <code>community.crypto</code>, <code>ansible.posix</code>) — ce qui découple les mises à jour de contenu de celles du moteur Ansible. On les installe avec <code>ansible-galaxy collection install</code> (idéalement via un fichier <code>collections/requirements.yml</code>), en précisant toujours <code>-p collections</code> pour qu'elles atterrissent dans le projet (et soient donc visibles par l'environnement d'exécution), plutôt que dans le dossier par défaut du nœud de contrôle.",
+ id:"ansible-collections", cat:"roles", chap:"Chap. 7", titre:"Ansible Content Collections (collections de contenus)",
+ brief:"Une <strong>collection de contenus Ansible</strong> (Content Collection) regroupe modules, rôles et plugins dans une arborescence standard, identifiée par un <strong>nom complet</strong> (FQCN) de la forme <code>namespace.collection</code> (ex. <code>community.crypto</code>, <code>ansible.posix</code>) — ce qui découple les mises à jour de contenu de celles du moteur Ansible. On les installe avec <code>ansible-galaxy collection install</code> (idéalement via un fichier <code>collections/requirements.yml</code>), en précisant toujours <code>-p collections</code> pour qu'elles atterrissent dans le projet (et soient donc visibles par l'environnement d'exécution), plutôt que dans le dossier par défaut du nœud de contrôle.",
  exemple:`$ ansible-galaxy collection install community.crypto -p collections
 $ cat collections/requirements.yml
 ---
@@ -1760,7 +1760,7 @@ $ ansible-galaxy collection install -p collections/ -r collections/requirements.
 },
 {
  id:"ansible-packages", cat:"systeme", chap:"Chap. 8", titre:"Gérer paquets, dépôts et abonnements",
- brief:"Le module <code>ansible.builtin.dnf</code> pilote <code>dnf</code> sur les hôtes managés (<code>state: present/absent/latest</code>), avec un équivalent <code>yum</code> pour RHEL ≤7 et <code>package</code> en générique multi-OS (moins complet). <code>ansible.builtin.package_facts</code> collecte la liste des paquets installés dans <code>ansible_facts['packages']</code>, utile pour des tâches conditionnelles. <code>ansible.builtin.yum_repository</code> déclare un dépôt tiers et <code>ansible.builtin.rpm_key</code> importe sa clé GPG. Pour l'abonnement Red Hat, on utilise soit <code>subscription-manager</code> en ligne de commande, soit le rôle <code>redhat.rhel_system_roles.rhc</code> (variables <code>rhc_state</code>, <code>rhc_auth</code>, <code>rhc_repositories</code>).",
+ brief:"Le module <code>ansible.builtin.dnf</code> pilote <code>dnf</code> sur les hôtes gérés (<code>state: present/absent/latest</code>), avec un équivalent <code>yum</code> pour RHEL ≤7 et <code>package</code> en générique multi-OS (moins complet). <code>ansible.builtin.package_facts</code> collecte la liste des paquets installés dans <code>ansible_facts['packages']</code>, utile pour des tâches conditionnelles. <code>ansible.builtin.yum_repository</code> déclare un dépôt tiers et <code>ansible.builtin.rpm_key</code> importe sa clé GPG. Pour l'abonnement Red Hat, on utilise soit <code>subscription-manager</code> en ligne de commande, soit le rôle <code>redhat.rhel_system_roles.rhc</code> (variables <code>rhc_state</code>, <code>rhc_auth</code>, <code>rhc_repositories</code>).",
  exemple:`- name: Installer les paquets requis
   hosts: webserver.lab.example.com
   tasks:
@@ -1978,7 +1978,7 @@ $ ansible-galaxy collection install -p collections/ -r collections/requirements.
   ["ansible_facts['interfaces'] / ['eth0'] / ['dns'] / ['fqdn']","Facts réseau : liste des interfaces, détail d'une interface, DNS, FQDN"],
   ["inventory_hostname / ansible_host / ansible_connection / ansible_port","Variables spéciales pour personnaliser la connexion à un hôte de l'inventaire"]
  ],
- pieges:["Confondre <code>state</code> (l'état d'activation immédiat, up/down) et <code>persistent_state</code> (la persistance de la configuration, present/absent) : une connexion peut être « up » maintenant mais « absent » après reboot, ou l'inverse.","Sur RHEL 9 et versions ultérieures, le provider <code>initscripts</code> n'existe plus : utiliser obligatoirement <code>nm</code>, sauf à gérer d'anciens systèmes où le service réseau historique doit rester disponible.","Les noms d'interfaces réseau (eth0, ens4, enp1s0...) varient selon le matériel et la configuration de chaque hôte managé : toujours vérifier avec <code>ansible_facts['interfaces']</code> plutôt que supposer un nom fixe dans un inventaire hétérogène.","La documentation complète d'un rôle (y compris ses variables comme celles de <code>ip:</code>) se consulte directement avec <code>ansible-navigator collections</code> en TUI plutôt que de deviner les noms des options."]
+ pieges:["Confondre <code>state</code> (l'état d'activation immédiat, up/down) et <code>persistent_state</code> (la persistance de la configuration, present/absent) : une connexion peut être « up » maintenant mais « absent » après reboot, ou l'inverse.","Sur RHEL 9 et versions ultérieures, le provider <code>initscripts</code> n'existe plus : utiliser obligatoirement <code>nm</code>, sauf à gérer d'anciens systèmes où le service réseau historique doit rester disponible.","Les noms d'interfaces réseau (eth0, ens4, enp1s0...) varient selon le matériel et la configuration de chaque hôte géré : toujours vérifier avec <code>ansible_facts['interfaces']</code> plutôt que supposer un nom fixe dans un inventaire hétérogène.","La documentation complète d'un rôle (y compris ses variables comme celles de <code>ip:</code>) se consulte directement avec <code>ansible-navigator collections</code> en TUI plutôt que de deviner les noms des options."]
 },
 ];
 
