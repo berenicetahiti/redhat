@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bonnes pratiques Ansible – RH124 / RH134 / AU294</title>
+<style>
+:root{
+  --bg:#fafaf9; --panel:#ffffff; --ink:#1c1c1e; --muted:#6b6b70; --line:#e4e2df;
+  --accent:#c9190b; --accent-soft:#fdeceb; --code-bg:#f3f2f0; --code-ink:#22222a;
+  --ok:#2b7a3d; --ok-soft:#eaf6ec; --bad:#b32a1f; --bad-soft:#fdecea;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:120px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header.top{position:sticky;top:0;z-index:10;background:rgba(250,250,249,.95);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.top-in{max-width:1000px;margin:0 auto;padding:10px 16px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.brand{font-weight:700;letter-spacing:-.01em}
+.brand span{color:var(--accent)}
+#q{flex:1;min-width:200px;padding:9px 12px;border:1px solid var(--line);border-radius:8px;font:inherit;background:#fff}
+#q:focus{outline:2px solid var(--accent);outline-offset:1px}
+.back-link{flex:none;appearance:none;border:1px solid var(--line);background:#fff;border-radius:7px;padding:6px 12px;font:inherit;font-size:13px;font-weight:600;color:var(--muted);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.back-link:hover{border-color:var(--accent);color:var(--accent)}
+.tabs{max-width:1000px;margin:0 auto;padding:0 12px;display:flex;gap:2px;overflow-x:auto;scrollbar-width:thin}
+.tabs::-webkit-scrollbar{height:5px}
+.tabs::-webkit-scrollbar-thumb{background:var(--line);border-radius:99px}
+.tab{appearance:none;border:none;background:transparent;font:inherit;font-size:13.5px;font-weight:600;color:var(--muted);cursor:pointer;padding:10px 14px 9px;white-space:nowrap;border-bottom:3px solid transparent;border-radius:8px 8px 0 0;transition:color .15s,background-color .15s}
+.tab:hover{color:var(--accent);background:var(--accent-soft)}
+.tab.active{color:var(--accent);border-bottom-color:var(--accent)}
+.tab .cnt{color:var(--muted);font-weight:500;font-size:11.5px;margin-left:3px}
+.tab.active .cnt{color:var(--accent)}
+main{max-width:1000px;margin:0 auto;padding:24px 16px 60px}
+h1{font-size:1.9rem;line-height:1.2;margin:0 0 6px;letter-spacing:-.02em}
+.sub{color:var(--muted);margin:0 0 20px}
+.sub a{color:var(--accent)}
+.cat-heading{display:flex;align-items:baseline;gap:10px;margin:0 0 16px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.cat-heading h2{margin:0;font-size:1.35rem;letter-spacing:-.01em}
+.cat-heading .cat-count{color:var(--muted);font-size:13.5px}
+code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+code{background:var(--code-bg);color:var(--code-ink);padding:1px 6px;border-radius:5px;font-size:.92em}
+.hidden{display:none!important}
+#empty{display:none;color:var(--muted);text-align:center;padding:40px 0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px 24px;margin-bottom:18px;box-shadow:0 1px 2px rgba(20,20,20,.03);scroll-margin-top:110px}
+.card .chip{display:inline-block;font-size:11.5px;font-weight:700;letter-spacing:.02em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);border-radius:99px;padding:3px 10px;margin-bottom:8px}
+.card h2{margin:0 0 10px;font-size:1.25rem;letter-spacing:-.01em}
+.card h3{margin:18px 0 8px;font-size:.82rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.card .regle{margin:0;font-size:15px}
+.card .regle strong{color:var(--ink)}
+pre.ex{background:var(--code-bg);border-radius:10px;padding:14px 16px;overflow-x:auto;margin:0;font-size:13.5px;line-height:1.65}
+pre.ex .bad{color:var(--bad);display:block}
+pre.ex .good{color:var(--ok);display:block}
+pre.ex .plain{color:var(--code-ink);display:block}
+.pourquoi{background:var(--ok-soft);border-left:3px solid var(--ok);border-radius:0 8px 8px 0;padding:10px 14px;margin:0;font-size:14.5px}
+footer{color:var(--muted);font-size:13px;text-align:center;padding:10px 0 40px}
+footer a{color:var(--accent)}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <div class="brand">Red Hat <span>·</span> Bonnes pratiques Ansible</div>
+    <input id="q" type="search" placeholder="Rechercher une pratique (ex. FQCN, vault, molecule…)" aria-label="Rechercher">
+    <a class="back-link" href="RH124-fiches-revision_1.html">← Retour aux fiches</a>
+  </div>
+  <div class="tabs" id="tabs" role="tablist" aria-label="Catégories"></div>
+</header>
+
+<main>
+  <h1>Bonnes pratiques Ansible</h1>
+  <p class="sub">Synthèse des recommandations du guide communautaire Red Hat <a href="https://redhat-cop.github.io/automation-good-practices/" target="_blank" rel="noopener">Automation Good Practices</a> (Red Hat Community of Practice), à appliquer dès le Niveau 3 (AU294) et dans tout projet Ansible réel.</p>
+  <div class="cat-heading">
+    <h2 id="cat-title">Toutes les pratiques</h2>
+    <span class="cat-count" id="cat-count"></span>
+  </div>
+  <div id="list"></div>
+  <div id="empty">Aucune pratique ne correspond à cette recherche.</div>
+  <footer>Synthèse rédigée à partir du guide <a href="https://redhat-cop.github.io/automation-good-practices/" target="_blank" rel="noopener">redhat-cop/automation-good-practices</a>. En cas de doute, le guide original fait référence.</footer>
+</main>
+
+<script>
+const PRACTICES = [
+{
+ id:"fqcn", cat:"style", titre:"Toujours utiliser le nom complet des modules (FQCN)",
+ regle:"Écris chaque action de tâche sous sa forme <strong>namespace.collection.module</strong> complète (ex. <code>ansible.builtin.copy</code>), jamais le nom court (<code>copy</code>). Le nom court dépend de l'ordre de recherche des collections installées : il devient ambigu dès qu'une collection tierce propose un module du même nom, et cette ambiguïté ne se voit qu'à l'exécution.",
+ exemple:`❌ À éviter :
+- name: Installer httpd
+  dnf:
+    name: httpd
+    state: present
+
+✅ À préférer :
+- name: Installer httpd
+  ansible.builtin.dnf:
+    name: httpd
+    state: present`,
+ pourquoi:"Un module <code>ansible.builtin.*</code> ou <code>ansible.posix.*</code> ambigu aujourd'hui peut silencieusement changer de comportement demain si une autre collection est installée et redéfinit le même nom court. ansible-lint (règle <code>fqcn[action-core]</code>) le signale systématiquement."
+},
+{
+ id:"naming-tasks", cat:"style", titre:"Nommer systématiquement chaque play et chaque tâche",
+ regle:"Un <code>name:</code> clair et descriptif est obligatoire sur <strong>chaque play</strong> et <strong>chaque tâche</strong> (pas seulement certaines). Le nom doit décrire l'intention (« Installer httpd ») plutôt que l'implémentation (« Lancer dnf »).",
+ exemple:`❌ À éviter :
+- hosts: web
+  tasks:
+    - ansible.builtin.dnf:
+        name: httpd
+        state: present
+
+✅ À préférer :
+- name: Configurer le serveur web
+  hosts: web
+  tasks:
+    - name: Installer le paquet httpd
+      ansible.builtin.dnf:
+        name: httpd
+        state: present`,
+ pourquoi:"Sans nom, la sortie de <code>ansible-navigator run</code> affiche le module brut (<code>TASK [ansible.builtin.dnf]</code>), illisible dans un long playbook, et ansible-lint (règle <code>name[play]</code>/<code>name[missing]</code>) rejette ces playbooks."
+},
+{
+ id:"yaml-native", cat:"style", titre:"Utiliser la syntaxe YAML native, pas le format clé=valeur",
+ regle:"Déclare les paramètres d'un module en <strong>YAML natif</strong> (une clé par ligne, indentée), jamais en chaîne <code>clé=valeur</code> façon ligne de commande ni en JSON compact sur une seule ligne.",
+ exemple:`❌ À éviter :
+- name: Créer un utilisateur
+  ansible.builtin.user: name=alice shell=/bin/bash state=present
+
+✅ À préférer :
+- name: Créer un utilisateur
+  ansible.builtin.user:
+    name: alice
+    shell: /bin/bash
+    state: present`,
+ pourquoi:"Le format clé=valeur est hérité d'Ansible 1.x : il est plus difficile à relire, à diffier dans Git, et certains paramètres complexes (listes, dictionnaires) ne s'y expriment pas correctement."
+},
+{
+ id:"booleans", cat:"style", titre:"Utiliser des booléens cohérents (true/false)",
+ regle:"Utilise systématiquement <code>true</code>/<code>false</code> en minuscules pour les valeurs booléennes, plutôt que de mélanger <code>yes</code>/<code>no</code>, <code>True</code>/<code>False</code> ou <code>1</code>/<code>0</code> selon les fichiers.",
+ exemple:`❌ À éviter (incohérent d'un fichier à l'autre) :
+become: yes
+enabled: True
+gather_facts: 1
+
+✅ À préférer :
+become: true
+enabled: true
+gather_facts: true`,
+ pourquoi:"YAML accepte plusieurs écritures équivalentes pour un booléen, mais les mélanger dans un même projet nuit à la lisibilité et à la cohérence ; ansible-lint (règle <code>yaml[truthy]</code>) impose <code>true</code>/<code>false</code>."
+},
+{
+ id:"blocks", cat:"style", titre:"Regrouper les tâches liées avec block",
+ regle:"Quand plusieurs tâches partagent la même condition (<code>when</code>), le même <code>become</code>, ou la même logique de récupération d'erreur, regroupe-les dans un <code>block:</code> plutôt que de répéter la même condition sur chaque tâche.",
+ exemple:`❌ À éviter (condition répétée) :
+- name: Installer httpd
+  ansible.builtin.dnf: {name: httpd, state: present}
+  when: ansible_facts['os_family'] == 'RedHat'
+- name: Démarrer httpd
+  ansible.builtin.service: {name: httpd, state: started}
+  when: ansible_facts['os_family'] == 'RedHat'
+
+✅ À préférer :
+- name: Configuration spécifique RedHat
+  when: ansible_facts['os_family'] == 'RedHat'
+  block:
+    - name: Installer httpd
+      ansible.builtin.dnf: {name: httpd, state: present}
+    - name: Démarrer httpd
+      ansible.builtin.service: {name: httpd, state: started}`,
+ pourquoi:"Un <code>block</code> réduit la duplication, rend le playbook plus facile à maintenir (un seul endroit à modifier) et permet d'ajouter une gestion d'erreur commune avec <code>rescue</code>/<code>always</code>."
+},
+{
+ id:"avoid-command", cat:"style", titre:"Éviter command/shell quand un module dédié existe",
+ regle:"N'utilise <code>ansible.builtin.command</code> ou <code>ansible.builtin.shell</code> qu'en dernier recours, quand aucun module dédié n'existe. Ces deux modules ne sont <strong>pas idempotents</strong> par défaut : ils s'exécutent à chaque run, que le système ait besoin de changer ou non.",
+ exemple:`❌ À éviter :
+- name: Installer httpd
+  ansible.builtin.command: dnf install -y httpd
+
+✅ À préférer :
+- name: Installer httpd
+  ansible.builtin.dnf:
+    name: httpd
+    state: present`,
+ pourquoi:"Un module dédié (<code>dnf</code>, <code>user</code>, <code>service</code>, <code>copy</code>...) vérifie l'état réel avant d'agir et ne rapporte <code>changed</code> que si une modification a vraiment eu lieu — essentiel pour l'idempotence et pour des handlers fiables."
+},
+{
+ id:"changed-when", cat:"style", titre:"Définir changed_when/failed_when quand command/shell est inévitable",
+ regle:"Si tu dois malgré tout utiliser <code>command</code>/<code>shell</code> (aucun module ne couvre le cas), ajoute toujours <code>changed_when</code> (et <code>failed_when</code> si besoin) pour que le statut rapporté reflète la réalité plutôt que le code de retour brut.",
+ exemple:`- name: Vérifier l'état d'un service legacy
+  ansible.builtin.command: /opt/app/bin/status.sh
+  register: result
+  changed_when: false
+  failed_when: "'ERROR' in result.stdout"`,
+ pourquoi:"Par défaut, <code>command</code>/<code>shell</code> rapportent <code>changed</code> à chaque exécution réussie, même une simple lecture — ce qui casse l'idempotence apparente du playbook et déclenche des handlers à tort."
+},
+{
+ id:"repo-layout", cat:"structure", titre:"Adopter une arborescence de projet standard",
+ regle:"Structure un projet Ansible de façon prévisible : <code>ansible.cfg</code> et <code>collections/requirements.yml</code> à la racine, inventaires sous <code>inventories/&lt;env&gt;/</code>, variables sous <code>group_vars/</code>/<code>host_vars/</code>, rôles sous <code>roles/</code>, playbooks à la racine ou sous <code>playbooks/</code>.",
+ exemple:`projet-ansible/
+├── ansible.cfg
+├── ansible-navigator.yml
+├── collections/requirements.yml
+├── inventories/
+│   ├── production/{hosts,group_vars/,host_vars/}
+│   └── staging/{hosts,group_vars/,host_vars/}
+├── roles/
+│   └── mon_role/{tasks,defaults,vars,templates,files,handlers,meta}/
+└── site.yml`,
+ pourquoi:"Une structure standard et prévisible permet à n'importe quel contributeur (ou outil, comme ansible-navigator ou une CI) de retrouver immédiatement où se trouve une variable, un rôle ou un inventaire, sans avoir à lire la documentation du projet."
+},
+{
+ id:"inventories-par-env", cat:"structure", titre:"Séparer les inventaires par environnement",
+ regle:"Maintiens un inventaire distinct par environnement (<code>production</code>, <code>staging</code>, <code>dev</code>), chacun avec ses propres <code>group_vars</code>/<code>host_vars</code>, plutôt qu'un inventaire unique avec des groupes « prod » et « test » mélangés.",
+ exemple:`inventories/
+├── production/
+│   ├── hosts
+│   └── group_vars/all.yml
+└── staging/
+    ├── hosts
+    └── group_vars/all.yml
+
+$ ansible-navigator run site.yml -i inventories/staging/hosts`,
+ pourquoi:"Séparer physiquement les environnements réduit drastiquement le risque d'exécuter accidentellement un playbook de test contre la production — une simple erreur de chemin <code>-i</code> reste contenue à un seul environnement."
+},
+{
+ id:"requirements-yml", cat:"structure", titre:"Figer les dépendances avec requirements.yml",
+ regle:"Déclare toutes les collections (et rôles externes) nécessaires dans <code>collections/requirements.yml</code>, avec une <strong>version précise</strong>, plutôt que de les installer manuellement au cas par cas.",
+ exemple:`---
+collections:
+  - name: ansible.posix
+    version: "1.5.4"
+  - name: redhat.rhel_system_roles
+    version: "1.21.1"
+
+$ ansible-galaxy collection install -r collections/requirements.yml -p collections`,
+ pourquoi:"Sans version figée, un même playbook peut se comporter différemment selon la machine qui l'exécute (collection plus récente ou plus ancienne) — <code>requirements.yml</code> garantit la reproductibilité entre le poste d'un développeur, la CI et la production."
+},
+{
+ id:"gitignore", cat:"structure", titre:"Exclure secrets et fichiers temporaires du contrôle de version",
+ regle:"Ajoute un <code>.gitignore</code> qui exclut au minimum les mots de passe Vault en clair, les fichiers <code>*.retry</code>, les logs locaux et tout répertoire <code>collections/</code> téléchargé (régénérable depuis <code>requirements.yml</code>).",
+ exemple:`# .gitignore
+*.retry
+vault-pass
+.vault_pass
+*.log
+collections/ansible_collections/
+.ansible/`,
+ pourquoi:"Committer un mot de passe Vault ou un secret en clair par erreur reste visible dans l'historique Git même après suppression ultérieure — la prévention (.gitignore) est la seule protection fiable."
+},
+{
+ id:"role-single-purpose", cat:"roles", titre:"Un rôle = une responsabilité unique",
+ regle:"Conçois chaque rôle autour d'une <strong>seule responsabilité</strong> claire (« installer et configurer nginx », pas « configurer tout le serveur web »), pour qu'il reste réutilisable indépendamment dans d'autres projets.",
+ exemple:`❌ À éviter : un rôle "webserver" qui installe nginx,
+configure le pare-feu, crée les utilisateurs ET gère le monitoring.
+
+✅ À préférer : quatre rôles distincts (nginx, firewall,
+users, monitoring), combinés dans le playbook qui en a besoin.`,
+ pourquoi:"Un rôle trop large est difficile à tester isolément, impossible à réutiliser partiellement, et toute modification risque de casser des usages qui n'ont rien à voir avec le changement."
+},
+{
+ id:"defaults-vs-vars", cat:"roles", titre:"Choisir correctement defaults/ vs vars/ dans un rôle",
+ regle:"Place dans <code>defaults/main.yml</code> toute variable destinée à être <strong>surchargée</strong> par l'utilisateur du rôle (priorité la plus basse). Place dans <code>vars/main.yml</code> les constantes internes du rôle qui ne doivent <strong>pas</strong> être changées de l'extérieur (priorité élevée).",
+ exemple:`# defaults/main.yml — à surcharger si besoin
+myapp_port: 8080
+myapp_user: myapp
+
+# vars/main.yml — interne, ne pas surcharger
+myapp_install_dir: /opt/myapp/releases`,
+ pourquoi:"Confondre les deux dossiers produit des surprises : une variable mise dans <code>vars/</code> ignore silencieusement la valeur que l'utilisateur du rôle croyait pourtant avoir définie dans son playbook, à cause de sa priorité plus haute."
+},
+{
+ id:"role-prefix-vars", cat:"roles", titre:"Préfixer les variables d'un rôle avec son nom",
+ regle:"Nomme toutes les variables d'un rôle avec le préfixe du rôle lui-même (<code>monrole_variable</code>), même les variables internes, afin d'éviter toute collision avec les variables d'un autre rôle utilisé dans le même playbook.",
+ exemple:`❌ À éviter (générique, risque de collision) :
+port: 8080
+user: myapp
+
+✅ À préférer :
+myapp_port: 8080
+myapp_user: myapp`,
+ pourquoi:"Les variables Ansible partagent un espace de noms global pour tout le play : un nom générique comme <code>port</code> ou <code>user</code> défini par un rôle peut silencieusement écraser la variable d'un autre rôle inclus dans le même playbook."
+},
+{
+ id:"role-meta-readme", cat:"roles", titre:"Documenter chaque rôle (meta/main.yml et README.md)",
+ regle:"Renseigne systématiquement <code>meta/main.yml</code> (auteur, plateformes supportées, dépendances) et un <code>README.md</code> qui liste toutes les variables du rôle, leur valeur par défaut, et un exemple d'utilisation minimal.",
+ exemple:`# meta/main.yml
+galaxy_info:
+  author: Ton Équipe
+  description: Installe et configure nginx
+  platforms:
+    - name: EL
+      versions: ["9", "10"]
+dependencies: []`,
+ pourquoi:"Un rôle sans documentation oblige quiconque veut le réutiliser à lire tout le code source pour deviner quelles variables existent — un README à jour est ce qui transforme un rôle « perso » en rôle réellement partageable."
+},
+{
+ id:"var-naming", cat:"variables", titre:"Adopter un nommage de variables cohérent (snake_case)",
+ regle:"Nomme toutes les variables en <code>snake_case</code> (minuscules, underscores), jamais en <code>camelCase</code> ni en majuscules, pour rester cohérent avec les variables internes d'Ansible (<code>ansible_facts</code>, <code>inventory_hostname</code>...).",
+ exemple:`❌ À éviter :
+MonVariable: valeur
+webServerPort: 8080
+
+✅ À préférer :
+mon_role_option: valeur
+web_server_port: 8080`,
+ pourquoi:"Mélanger les conventions de casse (camelCase, snake_case, majuscules) dans un même projet rend le code incohérent à lire et source d'erreurs de frappe lors des références croisées entre fichiers."
+},
+{
+ id:"var-location", cat:"variables", titre:"Préférer group_vars/host_vars à vars_files",
+ regle:"Range les variables propres à un environnement ou à un hôte dans <code>group_vars/&lt;groupe&gt;.yml</code> ou <code>host_vars/&lt;hote&gt;.yml</code>, chargés automatiquement par Ansible, plutôt que de les lister explicitement avec <code>vars_files:</code> dans chaque playbook.",
+ exemple:`inventories/production/
+├── group_vars/
+│   ├── all.yml
+│   └── webservers.yml
+└── host_vars/
+    └── servera.lab.example.com.yml`,
+ pourquoi:"Les variables dans <code>group_vars</code>/<code>host_vars</code> sont chargées automatiquement selon l'inventaire utilisé, sans qu'aucun playbook n'ait besoin de les référencer explicitement — plus robuste quand plusieurs playbooks partagent les mêmes hôtes."
+},
+{
+ id:"document-vars", cat:"variables", titre:"Documenter chaque variable avec un commentaire",
+ regle:"Ajoute un commentaire au-dessus de chaque variable non triviale pour expliquer son rôle, ses valeurs possibles et son impact — en particulier dans <code>defaults/main.yml</code>, qui sert de documentation de facto pour l'utilisateur du rôle.",
+ exemple:`# Port d'écoute du service (défaut : 8080)
+# Doit correspondre à la valeur configurée dans le pare-feu
+myapp_port: 8080`,
+ pourquoi:"Sans commentaire, une variable comme <code>myapp_mode: 2</code> est incompréhensible pour quiconque n'a pas lu tout le code du rôle — le commentaire fait gagner un temps précieux à chaque réutilisation."
+},
+{
+ id:"vault-secrets", cat:"securite", titre:"Ne jamais stocker un secret en clair",
+ regle:"Chiffre systématiquement avec <strong>Ansible Vault</strong> tout mot de passe, clé d'API, certificat ou jeton — qu'il soit dans l'inventaire, un fichier de variables ou un rôle. Un secret en clair committé dans Git reste visible dans l'historique même après suppression.",
+ exemple:`$ ansible-vault encrypt_string 'MotDePasse123' --name db_password
+
+# Dans group_vars/all.yml :
+db_password: !vault |
+  $ANSIBLE_VAULT;1.1;AES256
+  66386439653...`,
+ pourquoi:"Un secret en clair dans un dépôt Git partagé (même privé) est accessible à toute personne ayant accès au dépôt et à son historique complet — le chiffrement Vault est la seule protection fiable."
+},
+{
+ id:"no-log", cat:"securite", titre:"Utiliser no_log sur les tâches manipulant des secrets",
+ regle:"Ajoute <code>no_log: true</code> à toute tâche qui traite un mot de passe, un jeton ou une clé, pour empêcher que la valeur n'apparaisse en clair dans la sortie du playbook ou dans les journaux.",
+ exemple:`- name: Créer l'utilisateur applicatif
+  ansible.builtin.user:
+    name: appuser
+    password: "{{ app_password | password_hash('sha512') }}"
+  no_log: true`,
+ pourquoi:"Sans <code>no_log</code>, Ansible Vault protège le secret au repos, mais sa valeur déchiffrée apparaît en clair dans la sortie de la commande et dans les journaux d'exécution — une deuxième fuite possible que <code>no_log</code> referme."
+},
+{
+ id:"become-scope", cat:"securite", titre:"Limiter l'augmentation des privilèges au strict nécessaire",
+ regle:"Place <code>become: true</code> au plus près des tâches qui en ont réellement besoin (tâche, bloc ou rôle précis) plutôt qu'au niveau de toute la play, si certaines tâches peuvent s'exécuter sans privilèges élevés.",
+ exemple:`❌ À éviter (tout le play tourne en root) :
+- hosts: web
+  become: true
+  tasks: [...]
+
+✅ À préférer (seulement les tâches qui en ont besoin) :
+- hosts: web
+  tasks:
+    - name: Lire un fichier de config (pas besoin de root)
+      ansible.builtin.slurp:
+        src: /home/user/app.conf
+    - name: Installer un paquet (nécessite root)
+      ansible.builtin.dnf: {name: httpd, state: present}
+      become: true`,
+ pourquoi:"Appliquer <code>become</code> à l'ensemble d'un play augmente la surface d'erreur possible (une tâche mal écrite peut endommager le système avec des droits qu'elle n'aurait pas dû avoir) et complique l'audit de sécurité."
+},
+{
+ id:"check-diff", cat:"securite", titre:"Tester avec --check --diff avant un déploiement réel",
+ regle:"Avant d'exécuter un playbook en production, lance-le en <strong>mode simulation</strong> (<code>--check</code>) avec <code>--diff</code> pour visualiser les changements qui seraient appliqués, sans les appliquer réellement.",
+ exemple:`$ ansible-navigator run site.yml --check --diff -i inventories/production/hosts`,
+ pourquoi:"Le mode <code>--check</code> permet de repérer un changement inattendu (ex. un fichier de config qui serait réécrit entièrement à cause d'une variable mal définie) avant qu'il ne soit appliqué pour de vrai sur des systèmes critiques."
+},
+{
+ id:"lint-ci", cat:"tests", titre:"Exécuter ansible-lint et yamllint avant chaque validation",
+ regle:"Lance <code>ansible-lint</code> (et <code>yamllint</code>) sur tout le contenu avant de committer, idéalement via un <strong>hook pre-commit</strong> automatique, pour détecter les erreurs de style et les mauvaises pratiques avant qu'elles n'entrent dans l'historique Git.",
+ exemple:`$ ansible-lint site.yml roles/
+$ yamllint .
+
+# .pre-commit-config.yaml
+repos:
+  - repo: https://github.com/ansible/ansible-lint
+    rev: v24.x.x
+    hooks:
+      - id: ansible-lint`,
+ pourquoi:"Un lint systématique avant commit évite d'accumuler une dette de style (indentation incohérente, modules non-FQCN, tâches sans nom) qui devient de plus en plus coûteuse à corriger à mesure que le projet grossit."
+},
+{
+ id:"molecule", cat:"tests", titre:"Tester les rôles isolément avec Molecule",
+ regle:"Utilise <strong>Molecule</strong> pour tester chaque rôle de façon isolée et reproductible (création d'un conteneur, exécution du rôle, vérification de l'idempotence, destruction), plutôt que de ne tester qu'en conditions réelles sur un serveur partagé.",
+ exemple:`$ molecule init role mon_role
+$ cd mon_role
+$ molecule test
+# Exécute : create → converge → idempotence → verify → destroy`,
+ pourquoi:"Molecule vérifie automatiquement l'<strong>idempotence</strong> (un second passage du rôle ne doit rien changer) — un défaut très facile à introduire sans s'en rendre compte, et que les tests manuels oublient souvent de vérifier."
+},
+{
+ id:"ci-pipeline", cat:"tests", titre:"Intégrer lint et tests dans une pipeline CI",
+ regle:"Configure une pipeline CI/CD (GitHub Actions, GitLab CI...) qui exécute automatiquement <code>ansible-lint</code>, <code>yamllint</code> et les scénarios Molecule à chaque <em>pull request</em>, et qui <strong>bloque la fusion</strong> en cas d'échec.",
+ exemple:`# .github/workflows/ci.yml (extrait)
+on: [pull_request]
+jobs:
+  lint:
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install ansible-lint
+      - run: ansible-lint .`,
+ pourquoi:"Une CI qui bloque la fusion garantit que personne ne peut introduire, même par inadvertance, du contenu qui casse le lint ou les tests — la qualité devient une propriété du dépôt, pas une discipline individuelle."
+},
+{
+ id:"semver", cat:"tests", titre:"Versionner sémantiquement les rôles et collections",
+ regle:"Tague chaque version publiée d'un rôle ou d'une collection avec le <strong>versionnage sémantique</strong> (<code>MAJOR.MINOR.PATCH</code>) : incrémente MAJOR pour un changement incompatible, MINOR pour une fonctionnalité ajoutée sans casser l'existant, PATCH pour un correctif.",
+ exemple:`$ git tag -a v2.1.0 -m "Ajoute le support RHEL 10"
+$ git push origin v2.1.0
+
+# collections/requirements.yml d'un projet qui l'utilise :
+- name: monorg.monrole
+  version: "~=2.1.0"`,
+ pourquoi:"Sans versionnage clair, un projet qui dépend d'un rôle ne peut pas distinguer une mise à jour sûre (PATCH/MINOR) d'une mise à jour qui va casser sa configuration (MAJOR) — il finit par figer une version au hasard et ne plus jamais la mettre à jour."
+},
+{
+ id:"execution-environments", cat:"echelle", titre:"Construire des environnements d'exécution personnalisés",
+ regle:"Utilise <code>ansible-builder</code> pour construire un <strong>environnement d'exécution</strong> (image de conteneur) qui embarque exactement les collections, dépendances Python et paquets système nécessaires à un projet, plutôt que de t'appuyer sur l'installation locale de chaque poste.",
+ exemple:`# execution-environment.yml
+version: 3
+dependencies:
+  galaxy: collections/requirements.yml
+  python: requirements.txt
+
+$ ansible-builder build -t mon-ee:1.0 -f execution-environment.yml`,
+ pourquoi:"Un environnement d'exécution versionné garantit que le playbook se comporte <strong>exactement de la même façon</strong> sur le poste d'un développeur, dans la CI et sur le contrôleur d'automatisation en production — fini le « ça marche chez moi »."
+},
+{
+ id:"automation-mesh", cat:"echelle", titre:"Distribuer l'exécution avec Automation Mesh à grande échelle",
+ regle:"Sur Red Hat Ansible Automation Platform, utilise <strong>Automation Mesh</strong> pour répartir l'exécution des tâches sur plusieurs nœuds d'exécution géographiquement ou réseau-iquement distincts, plutôt que de tout faire transiter par un seul contrôleur central.",
+ exemple:`# Le mesh route automatiquement l'exécution vers le nœud
+# le plus proche du groupe d'hôtes ciblé, réduisant la latence
+# réseau et la charge sur le contrôleur central.`,
+ pourquoi:"Sans mesh, un contrôleur unique devient un goulot d'étranglement réseau et un point de défaillance unique dès que l'infrastructure gérée s'étend sur plusieurs sites ou zones réseau cloisonnées."
+},
+{
+ id:"job-templates-surveys", cat:"echelle", titre:"Utiliser Job Templates, Workflows et Surveys",
+ regle:"Dans le contrôleur d'automatisation, encapsule chaque playbook dans un <strong>Job Template</strong> réutilisable, enchaîne-les avec des <strong>Workflows</strong> pour les automatisations complexes, et expose les paramètres variables via un <strong>Survey</strong> plutôt que de laisser les utilisateurs finaux modifier le YAML.",
+ exemple:`Workflow "Déploiement complet" :
+  1. Job Template "Provisionner VM"
+  2. Job Template "Configurer OS" (rôles système)
+  3. Job Template "Déployer application"
+  → Chaque étape peut échouer indépendamment et être relancée.`,
+ pourquoi:"Un Survey permet à un utilisateur non-Ansible (support, exploitation) de lancer une automatisation en toute sécurité via un formulaire simple, sans jamais avoir accès au code YAML ni au risque de le modifier par erreur."
+},
+{
+ id:"centralized-credentials", cat:"echelle", titre:"Centraliser les identifiants dans le contrôleur plutôt qu'en local",
+ regle:"Stocke les identifiants (SSH, Vault, API cloud...) dans les <strong>Credentials</strong> du contrôleur d'automatisation, avec des permissions par équipe, plutôt que dans des fichiers locaux ou des variables d'environnement sur chaque poste.",
+ exemple:`# Dans le contrôleur :
+# Credentials → Machine → "Accès SSH production"
+# → assigné uniquement à l'équipe "Ops Production"`,
+ pourquoi:"Centraliser les identifiants permet de révoquer ou faire tourner un secret en un seul endroit, d'auditer qui y a accès, et d'éviter qu'une clé SSH ou un mot de passe ne se retrouve copié sur une dizaine de postes individuels."
+}
+];
+
+const CATS = [
+ {id:'tous', label:'Tout'},
+ {id:'style', label:'Style & lisibilité'},
+ {id:'structure', label:'Structure du projet'},
+ {id:'roles', label:'Rôles & réutilisation'},
+ {id:'variables', label:'Variables'},
+ {id:'securite', label:'Sécurité'},
+ {id:'tests', label:'Tests & CI/CD'},
+ {id:'echelle', label:"Mise à l'échelle (AAP)"}
+];
+
+let activeCat = 'tous';
+const list = document.getElementById('list');
+const empty = document.getElementById('empty');
+const tabsEl = document.getElementById('tabs');
+const catTitle = document.getElementById('cat-title');
+const catCount = document.getElementById('cat-count');
+
+function el(tag, attrs, html){
+  const e = document.createElement(tag);
+  if(attrs) for(const k in attrs) e.setAttribute(k, attrs[k]);
+  if(html !== undefined) e.innerHTML = html;
+  return e;
+}
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function stripTags(h){const d=document.createElement('div');d.innerHTML=h;return d.textContent;}
+
+function renderExample(txt){
+  const pre = el('pre', {class:'ex'});
+  txt.split('\n').forEach((line, idx, arr) => {
+    const span = el('span', {class:'plain'});
+    if(/^❌/.test(line)) span.className = 'bad';
+    else if(/^✅/.test(line)) span.className = 'good';
+    span.textContent = line;
+    pre.appendChild(span);
+  });
+  return pre;
+}
+
+function buildCard(p){
+  const catLabel = CATS.find(c => c.id === p.cat).label;
+  const s = el('section', {class:'card', id:p.id, 'data-cat':p.cat});
+  s.appendChild(el('span', {class:'chip'}, esc(catLabel)));
+  s.appendChild(el('h2', null, esc(p.titre)));
+  s.appendChild(el('p', {class:'regle'}, p.regle));
+  s.appendChild(el('h3', null, 'Exemple'));
+  s.appendChild(renderExample(p.exemple));
+  s.appendChild(el('h3', null, 'Pourquoi'));
+  s.appendChild(el('p', {class:'pourquoi'}, p.pourquoi));
+  s.dataset.search = stripTags(p.titre + ' ' + p.regle + ' ' + p.exemple + ' ' + p.pourquoi).toLowerCase();
+  return s;
+}
+
+function setActiveCat(catId){
+  activeCat = catId;
+  tabsEl.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.cat === catId));
+  const cat = CATS.find(c => c.id === catId);
+  catTitle.textContent = catId === 'tous' ? 'Toutes les pratiques' : cat.label;
+  applyFilter();
+}
+
+function escapeRegex(s){ return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+function termMatches(haystack, term){
+  if(!term) return true;
+  try{ return new RegExp('\\b' + escapeRegex(term), 'i').test(haystack); }
+  catch(e){ return haystack.includes(term); }
+}
+
+function applyFilter(){
+  const term = q.value.trim().toLowerCase();
+  let shown = 0;
+  document.querySelectorAll('section.card').forEach(sec => {
+    const inCat = activeCat === 'tous' || sec.dataset.cat === activeCat;
+    const ok = inCat && (!term || termMatches(sec.dataset.search, term));
+    sec.classList.toggle('hidden', !ok);
+    if(ok) shown++;
+  });
+  catCount.textContent = shown + (shown > 1 ? ' pratiques' : ' pratique') + (term ? ' trouvées' : '');
+  empty.style.display = shown ? 'none' : 'block';
+}
+
+const q = document.getElementById('q');
+q.addEventListener('input', () => {
+  if(q.value.trim() && activeCat !== 'tous'){
+    activeCat = 'tous';
+    tabsEl.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.cat === 'tous'));
+    catTitle.textContent = 'Toutes les pratiques';
+  }
+  applyFilter();
+});
+
+PRACTICES.forEach(p => list.appendChild(buildCard(p)));
+
+CATS.forEach(cat => {
+  const count = cat.id === 'tous' ? PRACTICES.length : PRACTICES.filter(p => p.cat === cat.id).length;
+  const btn = el('button', {class:'tab' + (cat.id === 'tous' ? ' active' : ''), type:'button', role:'tab', 'data-cat':cat.id},
+    esc(cat.label) + '<span class="cnt">(' + count + ')</span>');
+  btn.addEventListener('click', () => setActiveCat(cat.id));
+  tabsEl.appendChild(btn);
+});
+
+applyFilter();
+</script>
+</body>
+</html>
